@@ -375,10 +375,8 @@ form .btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 
     <section class="band maker" id="maker" hidden>
       <h2>Buat Link Tamu</h2>
-      <p>Tulis satu nama per baris. Setiap nama mendapat link sendiri, dan namanya muncul di sampul undangan.</p>
-      <textarea id="mkNames" aria-label="Daftar nama tamu">Bapak Ahmad
-Ibu Siti Rahma
-Keluarga Besar KSB</textarea>
+      <p>Tulis satu nama per baris. Setiap nama mendapat link sendiri, dan namanya langsung muncul di sampul undangan saat dibuka. Ketuk <b>Kirim via WhatsApp</b> untuk membuka WhatsApp dengan pesan undangan yang sudah berisi nama dan link tamu tersebut.</p>
+      <textarea id="mkNames" aria-label="Daftar nama tamu" placeholder="Contoh:&#10;Pak Budi Santoso&#10;Ibu Siti Rahma&#10;Keluarga Besar KSB"></textarea>
       <ul id="mkList"></ul>
     </section>
   </main>
@@ -572,12 +570,12 @@ Keluarga Besar KSB</textarea>
   // link maker (owner only, at #buat-link)
   const slug = n => n.normalize("NFKD").replace(/[^A-Za-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
   const esc = t => t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const invite = (n, link) => "Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *" + n + "* untuk hadir di acara pernikahan kami.\n\nInfo lengkap acara:\n" + link + "\n\nMerupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nWassalamu'alaikum Warahmatullahi Wabarakatuh.\n\nFikri & Zahro";
+  const invite = (n, link) => "Kepada Yth.\nBapak/Ibu/Saudara/i *" + n + "*\ndi tempat\n\nAssalamu'alaikum Warahmatullahi Wabarakatuh.\n\nBismillahirrahmanirrahim.\nDengan penuh rasa syukur dan tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami:\n\n*Fikri Alamsyah, S.Bns.*\nPutra pertama dari Bapak Sahrudin & Ibu Samah\n\ndengan\n\n*Nur Alimatul Zahro, S.H.*\nPutri pertama dari Bapak Ahmad Badruzzaman & Ibu Misnawati\n\n🗓️ *Jumat, 25 Desember 2026*\n🕘 Akad Nikah pukul 09.00 WIB – selesai\n📍 Kediaman Mempelai Wanita\nDs. Kali Padang, Kec. Selupu Rejang, Kab. Rejang Lebong, Bengkulu\n\nUndangan lengkap dan lokasi dapat dibuka di sini:\n" + link + "\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir. Bila jarak dan waktu belum memungkinkan, doa restu dari jauh pun sangat berarti bagi kami.\n\nAtas perhatian dan doa restunya, kami ucapkan terima kasih.\n\nWassalamu'alaikum Warahmatullahi Wabarakatuh.\n\nKami yang berbahagia,\n*Fikri & Zahro*\nbeserta keluarga";
   const renderMaker = () => {
     const names = $("mkNames").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 300);
     $("mkList").innerHTML = names.map((n, i) => {
-      const link = BASE + "#" + slug(n);
-      return `<li><b>${esc(n)}</b><code>${esc(link)}</code><div><button class="btn" type="button" data-copy="link" data-i="${i}">Salin link</button><button class="btn" type="button" data-copy="msg" data-i="${i}">Salin pesan WhatsApp</button></div></li>`;
+      const link = BASE + "?to=" + encodeURIComponent(n).replace(/%20/g, "+");
+      return `<li><b>${esc(n)}</b><code>${esc(link)}</code><div><button class="btn" type="button" data-copy="link" data-i="${i}">Salin link</button><button class="btn" type="button" data-copy="msg" data-i="${i}">Salin pesan</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(invite(n, link))}" target="_blank" rel="noopener">Kirim via WhatsApp</a></div></li>`;
     }).join("");
     $("mkList").dataset.names = JSON.stringify(names);
   };
@@ -585,7 +583,7 @@ Keluarga Besar KSB</textarea>
   $("mkList").addEventListener("click", async e => {
     const b = e.target.closest("button[data-copy]"); if (!b) return;
     const n = JSON.parse($("mkList").dataset.names)[+b.dataset.i];
-    const link = BASE + "#" + slug(n);
+    const link = BASE + "?to=" + encodeURIComponent(n).replace(/%20/g, "+");
     const val = b.dataset.copy === "link" ? link : invite(n, link);
     const old = b.textContent;
     try { await navigator.clipboard.writeText(val); b.textContent = "Tersalin"; }
